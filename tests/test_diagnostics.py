@@ -35,7 +35,7 @@ async def test_diagnostics_idle(
     diag = await _diagnostics(hass, hass_client, extended_entry)
 
     assert diag["rainbird_entry"] == {
-        "title": "Rain Bird",
+        "title": "**REDACTED**",
         "state": "loaded",
         "unique_id": "**REDACTED**",
         "default_duration_minutes": 6,
@@ -85,3 +85,17 @@ async def test_diagnostics_running(
     assert set(diag["local_runs"]) == {"2"}
     assert diag["local_runs"]["2"]["end"] == diag["end_times"]["2"]
     assert diag["last_runs"]["2"]["end"] is None
+
+
+async def test_diagnostics_hide_controller_address(
+    hass: HomeAssistant,
+    hass_client: ClientSessionGenerator,
+    rainbird_entry: MockConfigEntry,
+    setup_integrations: MagicMock,
+    extended_entry: MockConfigEntry,
+) -> None:
+    """Rain Bird titles its entry with the controller's IP address."""
+    hass.config_entries.async_update_entry(rainbird_entry, title="192.0.2.10")
+    diag = await _diagnostics(hass, hass_client, extended_entry)
+    assert "192.0.2.10" not in str(diag)
+    assert diag["rainbird_entry"]["title"] == "**REDACTED**"

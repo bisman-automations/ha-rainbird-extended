@@ -9,8 +9,9 @@ from homeassistant.core import HomeAssistant
 
 from . import RainbirdExtendedConfigEntry
 
-# The controller's unique id is its MAC address.
-TO_REDACT = {"unique_id"}
+# The controller's unique id is its MAC address. Rain Bird names its config
+# entry after the controller's host (its IP address) unless it was renamed.
+TO_REDACT = {"unique_id", "title"}
 
 
 async def async_get_config_entry_diagnostics(
